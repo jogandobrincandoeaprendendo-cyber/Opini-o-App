@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Code Publisher App - Melhorado</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .card {
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .code-block {
+      background-color: #f4f4f4;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      border: 1px solid #ccc;
+      white-space: pre-wrap;
+      font-family: 'Courier New', Courier, monospace;
+    }
+    .avatar-option {
+      border: 2px solid transparent;
+    }
+    .avatar-option.selected {
+      border-color: #3b82f6;
+    }
+    .like-users {
+      font-size: 0.875rem;
+      color: #555;
+      margin-top: 0.25rem;
+    }
+    .profile-description {
+      white-space: pre-wrap;
+      margin-top: 0.5rem;
+      color: #333;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans">
+  <header class="bg-blue-600 text-white p-4 shadow-md">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold">Code Publisher App</h1>
+      <div id="auth-section">
+        <button id="login-btn" class="bg-white text-blue-600 px-4 py-2 rounded hover:bg-gray-200">Login</button>
+        <button id="register-btn" class="bg-white text-blue-600 px-4 py-2 rounded hover:bg-gray-200 ml-2">Register</button>
+      </div>
+      <div id="user-section" class="hidden flex items-center">
+        <img id="header-avatar" src="" class="w-8 h-8 rounded-full mr-2 object-cover" alt="Avatar do usuário" / src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e4489d1e-fdb5-4cbe-b321-1b102e93e5c6.png">
+        <span id="user-username" class="mr-4"></span>
+        <button id="logout-btn" class="bg-red-500 px-4 py-2 rounded hover:bg-red-700">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto p-4">
+    <div id="auth-page" class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-md">
+      <div id="login-form">
+        <h2 class="text-xl font-semibold mb-4">Login</h2>
+        <div class="mb-4">
+          <label for="login-username" class="block text-sm font-medium text-gray-700">Usuário</label>
+          <input type="text" id="login-username" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200" />
+        </div>
+        <div class="mb-4">
+          <label for="login-password" class="block text-sm font-medium text-gray-700">Senha</label>
+          <input type="password" id="login-password" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200" />
+        </div>
+        <button id="do-login" class="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700">Entrar</button>
+        <p class="mt-4">Não tem conta? <button id="switch-to-register" class="text-blue-600 underline">Registrar</button></p>
+      </div>
+      <div id="register-form" class="hidden">
+        <h2 class="text-xl font-semibold mb-4">Registrar</h2>
+        <div class="mb-4">
+          <label for="register-username" class="block text-sm font-medium text-gray-700">Usuário</label>
+          <input type="text" id="register-username" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200" />
+        </div>
+        <div class="mb-4">
+          <label for="register-password" class="block text-sm font-medium text-gray-700">Senha</label>
+          <input type="password" id="register-password" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200" />
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Escolha um avatar</label>
+          <div id="avatar-options" class="grid grid-cols-3 gap-2"></div>
+        </div>
+        <button id="do-register" class="w-full bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700">Registrar</button>
+        <p class="mt-4">Já tem conta? <button id="switch-to-login" class="text-green-600 underline">Entrar</button></p>
+      </div>
+    </div>
+
+    <div id="app-main" class="hidden max-w-3xl mx-auto">
+      <section id="profile-section" class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <h2 class="text-xl font-semibold mb-4">Seu Perfil</h2>
+        <div class="flex items-center mb-4">
+          <img id="profile-avatar" src="" alt="Avatar do usuário" class="w-16 h-16 rounded-full mr-4 object-cover" / src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/038b82d0-5d84-49d0-b90b-bb7be08a53a8.png">
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <span id="profile-username" class="font-semibold text-lg"></span>
+              <button id="edit-profile-btn" class="bg-blue-600 text-white py-1 px-3 rounded hover:bg-blue-700 text-sm">Editar Perfil</button>
+            </div>
+            <p id="profile-description" class="profile-description"></p>
+          </div>
+        </div>
+        <div id="profile-edit-section" class="hidden mt-4">
+          <label for="profile-description-input" class="block font-medium mb-1">Descrição do perfil</label>
+          <textarea id="profile-description-input" rows="3" class="w-full rounded border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <div class="mt-2 flex space-x-2">
+            <button id="save-profile-btn" class="bg-green-600 text-white py-1 px-4 rounded hover:bg-green-700">Salvar</button>
+            <button id="cancel-profile-btn" class="bg-gray-400 text-white py-1 px-4 rounded hover:bg-gray-600">Cancelar</button>
+          </div>
+        </div>
+        <div id="avatar-selector" class="hidden mt-4">
+          <label class="block font-medium mb-2">Escolha um novo avatar</label>
+          <div id="edit-avatar-options" class="grid grid-cols-4 gap-2"></div>
+        </div>
+        <button id="edit-avatar-btn" class="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 mt-4">Alterar Avatar</button>
+      </section>
+
+      <section id="publish-section" class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <h2 class="text-xl font-semibold mb-4">Publicar um Código (ex: Game Maker)</h2>
+        <div class="mb-4">
+          <label for="code-title" class="block text-sm font-medium text-gray-700">Título</label>
+          <input type="text" id="code-title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200" />
+        </div>
+        <div class="mb-4">
+          <label for="code-description" class="block text-sm font-medium text-gray-700">Descrição</label>
+          <textarea id="code-description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200"></textarea>
+        </div>
+        <div class="mb-4">
+          <label for="code-content" class="block text-sm font-medium text-gray-700">Código</label>
+          <textarea id="code-content" rows="10" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200"></textarea>
+        </div>
+        <button id="publish-btn" class="bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700">Publicar</button>
+      </section>
+
+      <!-- Modal para editar post -->
+      <div id="edit-post-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-6 rounded-lg shadow-lg max-w-2xl w-full max-h-80vh overflow-y-auto">
+          <h2 class="text-xl font-semibold mb-4">Editar Post</h2>
+          <input type="text" id="edit-title" class="mb-4 w-full border rounded p-2" placeholder="Título" />
+          <textarea id="edit-description" rows="3" class="mb-4 w-full border rounded p-2" placeholder="Descrição"></textarea>
+          <textarea id="edit-content" rows="10" class="mb-4 w-full border rounded p-2" placeholder="Código"></textarea>
+          <div class="flex justify-end space-x-2">
+            <button id="cancel-edit-btn" class="bg-gray-500 text-white px-4 py-2 rounded">Cancelar</button>
+            <button id="save-edit-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Salvar</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="feed" class="post-list">
+        <h2 class="text-xl font-semibold mb-4">Códigos Recentes</h2>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Avatares
+    const avatars = [
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5a048e74-d559-4a85-9047-b13a8d3a377f.png",
+        alt: "Avatar azul circular com letra A branca em fundo degradê"
+      },
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8fe96701-ecaa-4d81-8715-daebcac6c419.png",
+        alt: "Avatar verde circular com letra B branca em fundo suave"
+      },
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ae7196a7-16b1-41b7-92ed-6fc6001b6fc5.png",
+        alt: "Avatar vermelho circular com letra C branca em fundo sólido"
+      },
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e0cc9425-a7f3-4f52-88f5-982b399ef0db.png",
+        alt: "Avatar amarelo circular com letra D preta em fundo vibrante"
+      },
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fc1f5bd4-4080-46ce-a25f-8b210b3fb432.png",
+        alt: "Avatar cinza circular com letra E branca em tom neutro"
+      },
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/86f9f9e3-cc27-41a2-9e6e-f12cd12b9c41.png",
+        alt: "Avatar cinza escuro circular com letra F branca em fundo sutil"
+      },
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/81b6a472-dbe4-4327-8c9d-b8d838eba53a.png",
+        alt: "Avatar roxo circular com letra G branca em fundo abstrato"
+      },
+      {
+        src: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c01150a5-cb05-4f54-bdad-e7821a51d196.png",
+        alt: "Avatar ciano circular com letra H branca em fundo azul-esverdeado"
+      }
+    ];
+
+    // Dados
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    let posts = JSON.parse(localStorage.getItem('posts')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    let nextPostId = posts.length > 0 ? Math.max(...posts.map(p => p.id)) + 1 : 1;
+    let nextUserId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+    let editingPostId = null;
+
+    // Elementos
+    const authPage = document.getElementById('auth-page');
+    const appMain = document.getElementById('app-main');
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
+    const userSection = document.getElementById('user-section');
+    const headerAvatar = document.getElementById('header-avatar');
+    const userUsername = document.getElementById('user-username');
+    const logoutBtn = document.getElementById('logout-btn');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const doLogin = document.getElementById('do-login');
+    const doRegister = document.getElementById('do-register');
+    const switchToRegister = document.getElementById('switch-to-register');
+    const switchToLogin = document.getElementById('switch-to-login');
+    const profileAvatar = document.getElementById('profile-avatar');
+    const profileUsername = document.getElementById('profile-username');
+    const profileDescription = document.getElementById('profile-description');
+    const editAvatarBtn = document.getElementById('edit-avatar-btn');
+    const avatarSelector = document.getElementById('avatar-selector');
+    const publishBtn = document.getElementById('publish-btn');
+    const feed = document.getElementById('feed');
+    const avatarOptionsContainer = document.getElementById('avatar-options');
+    const editAvatarOptionsContainer = document.getElementById('edit-avatar-options');
+    const profileEditSection = document.getElementById('profile-edit-section');
+    const editProfileBtn = document.getElementById('edit-profile-btn');
+    const profileDescriptionInput = document.getElementById('profile-description-input');
+    const saveProfileBtn = document.getElementById('save-profile-btn');
+    const cancelProfileBtn = document.getElementById('cancel-profile-btn');
+    const editPostModal = document.getElementById('edit-post-modal');
+    const editTitle = document.getElementById('edit-title');
+    const editDescription = document.getElementById('edit-description');
+    const editContent = document.getElementById('edit-content');
+    const saveEditBtn = document.getElementById('save-edit-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+
+    // Inicialização
+    renderAvatarOptions();
+    if (currentUser) {
+      showApp();
+    }
+
+    // Eventos
+    loginBtn.addEventListener('click', () => switchForm('login'));
+    registerBtn.addEventListener('click', () => switchForm('register'));
+    switchToRegister.addEventListener('click', () => switchForm('register'));
+    switchToLogin.addEventListener('click', () => switchForm('login'));
+    doLogin.addEventListener('click', handleLogin);
+    doRegister.addEventListener('click', handleRegister);
+    logoutBtn.addEventListener('click', handleLogout);
+    editAvatarBtn.addEventListener('click', () => {
+      avatarSelector.classList.toggle('hidden');
+      renderEditAvatars();
+    });
+    publishBtn.addEventListener('click', handlePublish);
+    editProfileBtn.addEventListener('click', () => {
+      profileEditSection.classList.remove('hidden');
+      profileDescriptionInput.value = currentUser.description || '';
+      editProfileBtn.disabled = true;
+    });
+    saveProfileBtn.addEventListener('click', saveProfileDescription);
+    cancelProfileBtn.addEventListener('click', () => {
+      profileEditSection.classList.add('hidden');
+      editProfileBtn.disabled = false;
+    });
+    saveEditBtn.addEventListener('click', saveEditPost);
+    cancelEditBtn.addEventListener('click', () => {
+      editPostModal.classList.add('hidden');
+      editingPostId = null;
+    });
+
+    // Funções
+    function switchForm(form) {
+      if (form === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+      }
+    }
+
+    function renderAvatarOptions() {
+      avatarOptionsContainer.innerHTML = '';
+      avatars.forEach((avatar, index) => {
+        const img = document.createElement('img');
+        img.src = avatar.src;
+        img.alt = avatar.alt;
+        img.classList.add('avatar-option', 'w-full', 'h-20', 'rounded-full', 'object-cover', 'cursor-pointer');
+        img.addEventListener('click', () => selectAvatar(index));
+        avatarOptionsContainer.appendChild(img);
+      });
+    }
+
+    function selectAvatar(index) {
+      document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+      document.querySelectorAll('.avatar-option')[index].classList.add('selected');
+      window.tempAvatar = avatars[index];
+    }
+
+    function handleRegister() {
+      const username = document.getElementById('register-username').value.trim();
+      const password = document.getElementById('register-password').value;
+      if (!username || !password || !window.tempAvatar) {
+        alert('Preencha todos os campos.');
+        return;
+      }
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        alert('Usuário já existe.');
+        return;
+      }
+      const newUser = {
+        id: nextUserId++,
+        username,
+        password,
+        avatar: window.tempAvatar.src,
+        avatarAlt: window.tempAvatar.alt,
+        description: ''
+      };
+      users.push(newUser);
+      localStorage.setItem('users', JSON.stringify(users));
+      currentUser = newUser;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      showApp();
+    }
+
+    function handleLogin() {
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+      if (!user) {
+        alert('Credenciais inválidas.');
+        return;
+      }
+      currentUser = user;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      showApp();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      showAuth();
+    }
+
+    function showApp() {
+      authPage.classList.add('hidden');
+      appMain.classList.remove('hidden');
+      loginBtn.classList.add('hidden');
+      registerBtn.classList.add('hidden');
+      userSection.classList.remove('hidden');
+      userUsername.textContent = currentUser.username;
+      headerAvatar.src = currentUser.avatar;
+      headerAvatar.alt = currentUser.avatarAlt;
+      profileUsername.textContent = currentUser.username;
+      profileAvatar.src = currentUser.avatar;
+      profileAvatar.alt = currentUser.avatarAlt;
+      profileDescription.textContent = currentUser.description || '';
+      avatarSelector.classList.add('hidden');
+      profileEditSection.classList.add('hidden');
+      editProfileBtn.disabled = false;
+      renderFeed();
+    }
+
+    function showAuth() {
+      authPage.classList.remove('hidden');
+      appMain.classList.add('hidden');
+      userSection.classList.add('hidden');
+      loginBtn.classList.remove('hidden');
+      registerBtn.classList.remove('hidden');
+    }
+
+    function renderEditAvatars() {
+      editAvatarOptionsContainer.innerHTML = '';
+      avatars.forEach((avatar, index) => {
+        const img = document.createElement('img');
+        img.src = avatar.src;
+        img.alt = avatar.alt;
+        img.classList.add('w-16', 'h-16', 'rounded-full', 'object-cover', 'cursor-pointer', 'mr-2');
+        img.addEventListener('click', () => changeAvatar(avatar));
+        editAvatarOptionsContainer.appendChild(img);
+      });
+    }
+
+    function changeAvatar(avatar) {
+      currentUser.avatar = avatar.src;
+      currentUser.avatarAlt = avatar.alt;
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      profileAvatar.src = avatar.src;
+      profileAvatar.alt = avatar.alt;
+      headerAvatar.src = avatar.src;
+      headerAvatar.alt = avatar.alt;
+      avatarSelector.classList.add('hidden');
+      renderFeed();
+    }
+
+    function saveProfileDescription() {
+      currentUser.description = profileDescriptionInput.value.trim();
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      profileDescription.textContent = currentUser.description || '';
+      profileEditSection.classList.add('hidden');
+      editProfileBtn.disabled = false;
+    }
+
+    function handlePublish() {
+      const title = document.getElementById('code-title').value.trim();
+      const description = document.getElementById('code-description').value.trim();
+      const content = document.getElementById('code-content').value.trim();
+      if (!title || !description || !content) {
+        alert('Preencha todos os campos.');
+        return;
+      }
+      const post = {
+        id: nextPostId++,
+        userId: currentUser.id,
+        title,
+        description,
+        content,
+        likes: [],
+        comments: []
+      };
+      posts.push(post);
+      localStorage.setItem('posts', JSON.stringify(posts));
+      document.getElementById('code-title').value = '';
+      document.getElementById('code-description').value = '';
+      document.getElementById('code-content').value = '';
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const postList = feed.querySelector('.post-list') || feed;
+      postList.innerHTML = '<h2 class="text-xl font-semibold mb-4">Códigos Recentes</h2>';
+      const sortedPosts = posts.sort((a, b) => b.id - a.id);
+      sortedPosts.forEach(post => {
+        const user = users.find(u => u.id === post.userId);
+        if (!user) return;
+        const postDiv = document.createElement('div');
+        postDiv.classList.add('bg-white', 'p-6', 'rounded-lg', 'shadow-md', 'mb-4', 'card');
+        const isOwner = post.userId === currentUser.id;
+        const likeText = post.likes.length > 0 ? `Curtido por: ${post.likes.map(id => users.find(u => u.id === id)?.username || 'Anônimo').join(', ')}` : '';
+        postDiv.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center">
+              <img src="${user.avatar}" alt="${user.avatarAlt}" class="w-10 h-10 rounded-full mr-3 object-cover">
+              <span class="font-semibold">${user.username}</span>
+            </div>
+            ${isOwner ? `
+              <div>
+                <button class="edit-post-btn bg-yellow-500 text-white px-3 py-1 rounded mr-2 hover:bg-yellow-700" data-post-id="${post.id}">Editar</button>
+                <button class="delete-post-btn bg-red-500 text-white px-3 py-1 rounded hover:bg-red-700" data-post-id="${post.id}">Deletar</button>
+              </div>
+            ` : ''}
+          </div>
+          <h3 class="text-lg font-bold mb-2">${post.title}</h3>
+          <p class="text-gray-700 mb-2">${post.description}</p>
+          <div class="code-block mb-4">
+            <pre><code>${post.content}</code></pre>
+          </div>
+          <div class="mt-4 flex items-center">
+            <button class="like-btn bg-blue-500 text-white px-3 py-1 rounded mr-4 hover:bg-blue-700" data-post-id="${post.id}">Like (${post.likes.length})</button>
+            <button class="comment-toggle bg-gray-500 text-white px-3 py-1 rounded">Comentários (${post.comments.length})</button>
+          </div>
+          <p class="like-users">${likeText}</p>
+          <div class="comment-section hidden mt-4" data-post-id="${post.id}">
+            <div class="comments-list mb-4">
+              ${post.comments.map(c => {
+                const commenter = users.find(u => u.id === c.userId);
+                return `<div class="border-t pt-2 mt-2"><strong>${commenter ? commenter.username : 'Anônimo'}:</strong> ${c.text}</div>`;
+              }).join('')}
+            </div>
+            <input type="text" class="comment-input border rounded px-3 py-1 mr-2 w-3/4" placeholder="Adicione um comentário...">
+            <button class="add-comment bg-green-500 text-white px-3 py-1 rounded" data-post-id="${post.id}">Postar</button>
+          </div>
+        `;
+        postList.appendChild(postDiv);
+      });
+
+      // Eventos dos posts
+      document.querySelectorAll('.like-btn').forEach(btn => btn.addEventListener('click', handleLike));
+      document.querySelectorAll('.comment-toggle').forEach(btn => btn.addEventListener('click', toggleComments));
+      document.querySelectorAll('.add-comment').forEach(btn => btn.addEventListener('click', addComment));
+      document.querySelectorAll('.delete-post-btn').forEach(btn => btn.addEventListener('click', deletePost));
+      document.querySelectorAll('.edit-post-btn').forEach(btn => btn.addEventListener('click', editPost));
+    }
+
+    function handleLike(e) {
+      const postId = parseInt(e.target.dataset.postId);
+      const post = posts.find(p => p.id === postId);
+      if (post.likes.includes(currentUser.id)) {
+        post.likes = post.likes.filter(id => id !== currentUser.id);
+      } else {
+        post.likes.push(currentUser.id);
+      }
+      localStorage.setItem('posts', JSON.stringify(posts));
+      renderFeed();
+    }
+
+    function toggleComments(e) {
+      const section = e.target.parentElement.nextElementSibling;
+      section.classList.toggle('hidden');
+    }
+
+    function addComment(e) {
+      const postId = parseInt(e.target.dataset.postId);
+      const input = e.target.previousElementSibling;
+      const text = input.value.trim();
+      if (!text) return;
+      const post = posts.find(p => p.id === postId);
+      post.comments.push({
+        userId: currentUser.id,
+        text
+      });
+      localStorage.setItem('posts', JSON.stringify(posts));
+      input.value = '';
+      renderFeed();
+    }
+
+    function deletePost(e) {
+      const postId = parseInt(e.target.dataset.postId);
+      const confirmDelete = confirm('Tem certeza que deseja deletar este post?');
+      if (!confirmDelete) return;
+      posts = posts.filter(p => p.id !== postId);
+      localStorage.setItem('posts', JSON.stringify(posts));
+      renderFeed();
+    }
+
+    function editPost(e) {
+      const postId = parseInt(e.target.dataset.postId);
+      const post = posts.find(p => p.id === postId);
+      if (!post || post.userId !== currentUser.id) return;
+      editingPostId = postId;
+      editTitle.value = post.title;
+      editDescription.value = post.description;
+      editContent.value = post.content;
+      editPostModal.classList.remove('hidden');
+    }
+
+    function saveEditPost() {
+      const title = editTitle.value.trim();
+      const description = editDescription.value.trim();
+      const content = editContent.value.trim();
+      if (!title || !description || !content) {
+        alert('Preencha todos os campos.');
+        return;
+      }
+      const post = posts.find(p => p.id === editingPostId);
+      if (!post) return;
+      post.title = title;
+      post.description = description;
+      post.content = content;
+      localStorage.setItem('posts', JSON.stringify(posts));
+      editPostModal.classList.add('hidden');
+      editingPostId = null;
+      renderFeed();
+    }
+  </script>
+</body>
+</html>
+</content>
+</create_file>
